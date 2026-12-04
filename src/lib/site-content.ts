@@ -17,6 +17,7 @@ import videoEditingImage from "@/assets/video-editing-desktop.jpeg.asset.json";
 import mobileEditingImage from "@/assets/video-editing-mobile.png.asset.json";
 import youtubeAnalyticsImage from "@/assets/youtube-analytics.jpeg.asset.json";
 import productAdImage from "@/assets/product-ad-sample.jpeg.asset.json";
+import shortFormVideo from "@/assets/short-form-edit-demo.mp4.asset.json";
 
 export const brand = {
   name: "STRIVORA DIGITAL",
@@ -201,6 +202,7 @@ export type PortfolioItem = {
   image: string;
   alt: string;
   orientation?: "portrait";
+  video?: string;
 };
 
 export const portfolioItems: PortfolioItem[] = [
@@ -259,11 +261,11 @@ export const portfolioItems: PortfolioItem[] = [
     number: "06",
     title: "Short-form edit preview",
     category: "Video Editing",
-    description:
-      "A vertical video preview displayed in a mobile editing timeline.",
+    description: "A short screen recording of a vertical edit in a mobile video-editing timeline.",
     image: mobileEditingImage.url,
     alt: "Mobile video editing screen with a vertical presenter preview and editing timeline.",
     orientation: "portrait",
+    video: shortFormVideo.url,
   },
   {
     id: "product-promo",

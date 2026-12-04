@@ -31,3 +31,4 @@ use the editor.
 
 ## Project architecture
 - Keep each public page as its own TanStack file route and share repeated presentation through `src/components/site/` and `src/lib/site-content.ts`; independent URLs and per-page metadata are required while shared pieces keep the brand consistent.
+- Keep public enquiries behind a same-origin validated server route and server-only database write; visitor access to enquiry records stays closed to protect personal details.

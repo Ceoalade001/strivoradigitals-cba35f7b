@@ -20,6 +20,7 @@ import { Route as ServicesAiWebsiteDevelopmentRouteImport } from './routes/servi
 import { Route as ServicesAiYoutubeAutomationRouteImport } from './routes/services.ai-youtube-automation'
 import { Route as ServicesProductAdsRouteImport } from './routes/services.product-ads'
 import { Route as ServicesVideoEditingRouteImport } from './routes/services.video-editing'
+import { Route as ApiPublicContactSubmissionRouteImport } from './routes/api/public/contact-submission'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -78,6 +79,12 @@ const ServicesVideoEditingRoute = ServicesVideoEditingRouteImport.update({
   path: '/video-editing',
   getParentRoute: () => ServicesRoute,
 } as any)
+const ApiPublicContactSubmissionRoute =
+  ApiPublicContactSubmissionRouteImport.update({
+    id: '/api/public/contact-submission',
+    path: '/api/public/contact-submission',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/services/product-ads': typeof ServicesProductAdsRoute
   '/services/video-editing': typeof ServicesVideoEditingRoute
   '/services/': typeof ServicesIndexRoute
+  '/api/public/contact-submission': typeof ApiPublicContactSubmissionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -103,6 +111,7 @@ export interface FileRoutesByTo {
   '/services/product-ads': typeof ServicesProductAdsRoute
   '/services/video-editing': typeof ServicesVideoEditingRoute
   '/services': typeof ServicesIndexRoute
+  '/api/public/contact-submission': typeof ApiPublicContactSubmissionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -117,6 +126,7 @@ export interface FileRoutesById {
   '/services/product-ads': typeof ServicesProductAdsRoute
   '/services/video-editing': typeof ServicesVideoEditingRoute
   '/services/': typeof ServicesIndexRoute
+  '/api/public/contact-submission': typeof ApiPublicContactSubmissionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/services/product-ads'
     | '/services/video-editing'
     | '/services/'
+    | '/api/public/contact-submission'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/services/product-ads'
     | '/services/video-editing'
     | '/services'
+    | '/api/public/contact-submission'
   id:
     | '__root__'
     | '/'
@@ -157,6 +169,7 @@ export interface FileRouteTypes {
     | '/services/product-ads'
     | '/services/video-editing'
     | '/services/'
+    | '/api/public/contact-submission'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -165,6 +178,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   PortfolioRoute: typeof PortfolioRoute
   ServicesRoute: typeof ServicesRouteWithChildren
+  ApiPublicContactSubmissionRoute: typeof ApiPublicContactSubmissionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -246,6 +260,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesVideoEditingRouteImport
       parentRoute: typeof ServicesRoute
     }
+    '/api/public/contact-submission': {
+      id: '/api/public/contact-submission'
+      path: '/api/public/contact-submission'
+      fullPath: '/api/public/contact-submission'
+      preLoaderRoute: typeof ApiPublicContactSubmissionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -277,6 +298,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   PortfolioRoute: PortfolioRoute,
   ServicesRoute: ServicesRouteWithChildren,
+  ApiPublicContactSubmissionRoute: ApiPublicContactSubmissionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

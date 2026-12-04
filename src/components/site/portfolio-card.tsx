@@ -34,7 +34,21 @@ export function PortfolioCard({ item }: { item: PortfolioItem }) {
               <DialogTitle>{item.title}</DialogTitle>
               <DialogDescription>{item.category} · Sample demonstration</DialogDescription>
             </DialogHeader>
-            <img className="sample-dialog-image" src={item.image} alt={item.alt} />
+            {item.video ? (
+              <video
+                className="sample-dialog-video"
+                controls
+                playsInline
+                preload="metadata"
+                poster={item.image}
+                aria-label={`${item.title} video preview`}
+              >
+                <source src={item.video} type="video/mp4" />
+                Your browser does not support video playback.
+              </video>
+            ) : (
+              <img className="sample-dialog-image" src={item.image} alt={item.alt} />
+            )}
             <p className="sample-dialog-caption">{item.description}</p>
           </DialogContent>
         </Dialog>

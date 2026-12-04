@@ -4,33 +4,69 @@ import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { brand, services } from "@/lib/site-content";
+import { contactSubmissionSchema } from "@/lib/contact-validation";
+import { services } from "@/lib/site-content";
+
+type FormStatus = {
+  kind: "idle" | "sending" | "success" | "error";
+  message: string;
+};
 
 export function ContactForm() {
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<FormStatus>({ kind: "idle", message: "" });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const name = String(formData.get("name") ?? "").trim();
-    const email = String(formData.get("email") ?? "").trim();
-    const service = String(formData.get("service") ?? "").trim();
-    const message = String(formData.get("message") ?? "").trim();
-    const subject = encodeURIComponent(`Website enquiry from ${name}`);
-    const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\nService of interest: ${service}\n\n${message}`,
+    const form = event.currentTarget;
+    const parsed = contactSubmissionSchema.safeParse(
+      Object.fromEntries(new FormData(form).entries()),
     );
 
-    window.location.href = `mailto:${brand.email}?subject=${subject}&body=${body}`;
-    setStatus("Your email app should open with your enquiry ready. Press Send there to complete it.");
+    if (!parsed.success) {
+      setStatus({ kind: "error", message: "Please check each field and try again." });
+      return;
+    }
+
+    setStatus({ kind: "sending", message: "Sending your enquiry…" });
+
+    try {
+      const response = await fetch("/api/public/contact-submission", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(parsed.data),
+      });
+      const result: { success?: boolean; error?: string } = await response.json();
+
+      if (!response.ok || result.success !== true) {
+        throw new Error(result.error || "We couldn’t send your enquiry. Please try again.");
+      }
+
+      setStatus({ kind: "success", message: "Your enquiry was received. Thank you." });
+      form.reset();
+    } catch (error) {
+      setStatus({
+        kind: "error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "We couldn’t send your enquiry. Please try again.",
+      });
+    }
   }
 
   return (
-    <form className="contact-form" onSubmit={handleSubmit}>
+    <form className="contact-form" onSubmit={handleSubmit} aria-busy={status.kind === "sending"}>
       <div className="form-two-column">
         <label className="form-field">
           <span>Full name</span>
-          <Input name="name" autoComplete="name" placeholder="Your name" required minLength={2} />
+          <Input
+            name="name"
+            autoComplete="name"
+            placeholder="Your name"
+            required
+            minLength={2}
+            maxLength={100}
+          />
         </label>
         <label className="form-field">
           <span>Email address</span>
@@ -40,6 +76,7 @@ export function ContactForm() {
             autoComplete="email"
             placeholder="you@example.com"
             required
+            maxLength={254}
           />
         </label>
       </div>
@@ -57,21 +94,38 @@ export function ContactForm() {
         </select>
       </label>
       <label className="form-field">
+        <span>Subject</span>
+        <Input name="subject" placeholder="What would you like to discuss?" required minLength={2} maxLength={120} />
+      </label>
+      <label className="form-field">
         <span>Message</span>
         <Textarea
           name="message"
           placeholder="Tell us a little about what you need."
           required
           minLength={10}
+          maxLength={4000}
           rows={5}
         />
       </label>
+      <div className="contact-honeypot" aria-hidden="true">
+        <label>
+          <span>Leave this field empty</span>
+          <Input name="website" tabIndex={-1} autoComplete="off" maxLength={300} />
+        </label>
+      </div>
       <div className="form-submit-row">
-        <Button type="submit" size="lg">
-          Prepare enquiry <ArrowUpRight aria-hidden="true" />
+        <Button type="submit" size="lg" disabled={status.kind === "sending"}>
+          {status.kind === "sending" ? "Sending…" : "Send enquiry"}
+          {status.kind !== "sending" ? <ArrowUpRight aria-hidden="true" /> : null}
         </Button>
-        <p className="form-note" aria-live="polite">
-          {status || "Your message will be sent from your email app."}
+        <p
+          className={`form-note${status.kind === "error" ? " form-note-error" : ""}${status.kind === "success" ? " form-note-success" : ""}`}
+          aria-live={status.kind === "error" ? "assertive" : "polite"}
+          aria-atomic="true"
+          role={status.kind === "error" ? "alert" : "status"}
+        >
+          {status.message}
         </p>
       </div>
     </form>

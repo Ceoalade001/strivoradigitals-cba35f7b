@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
@@ -19,6 +19,59 @@ function BrandLockup({ footer = false }: { footer?: boolean }) {
 
 export function SiteLayout({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      return;
+    }
+
+    const revealTargets = document.querySelectorAll<HTMLElement>(
+      [
+        ".hero-copy > *",
+        ".hero-portrait",
+        ".page-hero-copy > *",
+        ".section-intro",
+        ".services-grid > *",
+        ".why-grid > *",
+        ".portfolio-grid > *",
+        ".founder-preview-image",
+        ".founder-preview-copy > *",
+        ".vision-band-inner > *",
+        ".founder-profile-image",
+        ".founder-profile-copy > *",
+        ".statement-block",
+        ".values-grid > *",
+        ".approach-item",
+        ".service-hero-layout > *",
+        ".application-item",
+        ".contact-method",
+        ".contact-form",
+        ".cta-inner > *",
+      ].join(","),
+    );
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("reveal-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14, rootMargin: "0px 0px -36px 0px" },
+    );
+
+    revealTargets.forEach((target) => {
+      target.classList.add("reveal-on-scroll");
+      observer.observe(target);
+    });
+
+    return () => {
+      observer.disconnect();
+      revealTargets.forEach((target) => target.classList.remove("reveal-on-scroll", "reveal-visible"));
+    };
+  }, []);
 
   return (
     <div className="site-frame">
