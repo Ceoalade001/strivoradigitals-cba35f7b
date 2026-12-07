@@ -302,6 +302,7 @@
     linear-gradient(to right, color-mix(in oklab, var(--border) 65%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in oklab, var(--border) 65%, transparent) 1px, transparent 1px);
   background-size: 4rem 4rem;
+  animation: hero-grid-drift 34s ease-in-out infinite alternate;
   background-attachment: fixed;
   mask-image: radial-gradient(ellipse at 70% 40%, black 0, transparent 68%);
 }
@@ -538,7 +539,16 @@
   width: 1.4rem;
   height: 1.4rem;
   color: var(--primary);
+  animation: service-icon-float 6.4s ease-in-out infinite;
   transition: transform 180ms ease;
+}
+
+.services-grid > :nth-child(3n + 2) .service-icon {
+  animation-delay: -2.1s;
+}
+
+.services-grid > :nth-child(3n) .service-icon {
+  animation-delay: -4.2s;
 }
 
 .service-card:hover .service-icon,
@@ -1448,6 +1458,25 @@
   }
   50% {
     transform: translateY(-0.35rem);
+  }
+}
+
+@keyframes hero-grid-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 1.25rem 0.75rem;
+  }
+}
+
+@keyframes service-icon-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -0.25rem;
   }
 }
 
